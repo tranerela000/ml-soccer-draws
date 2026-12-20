@@ -29,4 +29,4 @@ The post hoc odds-cleaning rule uses prices only. S2 Table D lists 41 affected m
 ## Persistent identifiers
 
 - v1 (initial submission): <https://doi.org/10.5281/zenodo.23572874>
-- v1.1 (this revision): archived on Zenodo. Zenodo assigns the DOI for this version when the release is published; it is reported on the corresponding Zenodo record and in the repository README.
+- v1.1 (this revision): <https://doi.org/10.5281/zenodo.25440704>

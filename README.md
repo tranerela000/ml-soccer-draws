@@ -99,9 +99,10 @@ On Windows PowerShell, use `$env:R1_SOURCE_DIR="C:\absolute\path\to\source"` ins
 - Club Football Match Data on Kaggle: <https://www.kaggle.com/datasets/adamgbor/club-football-match-data-2000-2025>. The dataset is labelled 2000–2025; actual dates present in the files, not the label, determine coverage. The first author downloaded it approximately on 5 September 2026.
 - ClubElo ratings redistributed through that dataset: <https://clubelo.com>.
 - Initial-submission archive: <https://doi.org/10.5281/zenodo.23572874>.
+- Revised archive (v1.1): <https://doi.org/10.5281/zenodo.25440704>.
 - GitHub repository: <https://github.com/tranerela000/ml-soccer-draws>.
 
-Release v1.1 receives a new Zenodo DOI when the GitHub release is published and archived. The v1 DOI identifies the initial submission, not this revised analysis.
+The v1 DOI identifies the initial submission; the v1.1 DOI identifies this revised analysis.
 
 ## Data and feature audit
 
