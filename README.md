@@ -1,73 +1,120 @@
-# Why Machine Learning Models Almost Never Predict Draws in Soccer
+# Soccer draw probabilities versus draw predictions — Release v1.1
 
-Code and data for the study: *Why machine learning models almost never predict draws in soccer: A multi-algorithm, multi-league, multi-season empirical study*.
+Reproducibility package for PLOS ONE manuscript PONE-D-26-53275:
 
-Machine learning models for soccer match outcome prediction rarely predict draws, even though roughly one in four matches ends in a draw. This repository contains the full pipeline used to examine why: data download, feature engineering, model training (XGBoost, LightGBM, random forest, logistic regression, and an XGBoost + LSTM hybrid), and all analyses reported in the paper (draw analysis, odds-gap analysis, cross-league validation, multi-algorithm validation, time trends, subset analyses, and McNemar tests).
+*Draw probabilities versus draw predictions in soccer: A multi-algorithm study of decision rules in five European leagues*
 
-## Data sources
+Authors: Jiaxiong Li and Can Wu (corresponding author).
 
-| Source | Content | License |
-|---|---|---|
-| [Football-Data.co.uk](https://www.football-data.co.uk) | Match results, bookmaker odds, match statistics (5 major European leagues, 2020–2026) | Free for research use; cite the source |
-| Kaggle: [`adamgbor/club-football-match-data-2000-2025`](https://www.kaggle.com/datasets/adamgbor/club-football-match-data-2000-2025) | Elo ratings and form features used for team-strength variables | See the dataset page on Kaggle |
+This release contains the revised chronological preprocessing, expanding-window tuning, five-classifier analysis, decision-rule evaluation, figures, and supplementary source tables. It does **not** contain an LSTM or a hybrid model. The exploratory v1.0 scripts, which are not part of the R1 pipeline, are retained in the `v1/` folder for provenance only.
 
-The `data/` folder contains the exact files used in the paper. Alternatively, you can regenerate them by re-running the download scripts.
+## Important evaluation disclosure
 
-## Repository structure
+The 2025–26 season was inspected during v1 development. It was excluded from the revised preprocessing and hyperparameter-selection fits, but it is **development-informed**, not an untouched final test set. The 2026–27 evaluation uses 548 completed matches through 23 November 2026 and was not used for model or threshold selection. It is a small, incomplete-season external check.
 
-```
-├── code/                 # All scripts, run in the order below
-├── data/                 # Input data (raw and merged)
-│   └── processed/        # Final training/test sets
-├── models/               # Final trained LSTM and stacking outputs
-└── results/              # Result tables and figures underlying the paper
-```
+## Use of AI tools
 
-## Pipeline
+GLM (Z.ai) assisted with analysis-code development, manuscript preparation and editing, and figure/submission formatting during the initial submission. Claude (Anthropic) assisted with the revised analysis code, manuscript revision, figure generation, and preparation of supplementary and response materials for this revision. All data were obtained from the cited public sources; no data were generated or modified by either tool. The first author executed and checked the code, verified numerical results and figures against analysis outputs; the authors take full responsibility for the study design, analyses, interpretations, and article content.
 
-Run from the repository root (`python code/<script>.py`):
+## Contents
 
-1. `13_download_historical_fd.py` — download Football-Data.co.uk match data 2020–2025
-2. `07_download_kaggle_direct.py` — download the Kaggle dataset (requires a free Kaggle API token in `~/.kaggle/kaggle.json`)
-3. `12_analyze_historical_kaggle.py` and `09_analyze_kaggle_data.py` — extract the 2020–2025 and 2025–26 subsets from the Kaggle package (their outputs `kaggle_2020_2025.csv` and `kaggle_2025_26.csv` are already provided in `data/`)
-4. `15_merge_historical_data.py` — merge the two training sources into `data/merged_2020_2025.csv` (about 90% of matches receive Elo/form values; the rest use only Football-Data features)
-5. `16_download_full_2025_26.py` — download the 2025–26 season from Football-Data.co.uk
-6. `17_prepare_test_set.py` — merge the test set with the Kaggle Elo/form features into `data/test_set_2025_26.csv`
-7. `30_strict_feature_engineering_optimized.py` — build strictly pre-match features (H2H, rolling form, home/away profiles)
-8. `32_tier1_features_and_ablation.py` — feature-family ablation experiments
-9. `34_hist_result_features.py` — historical-result features for the LSTM branch
-10. `35_hybrid_retrain_clean.py` — train the XGBoost + LSTM hybrid model
-11. Analyses:
-   - `33_odds_gap_analysis.py` — draw probability vs. odds gap
-   - `34_draw_analysis.py` — draw miss rates and confidence distributions
-   - `36_cross_league_validation.py` — per-league and pooled validation
-   - `37_multi_algorithm_validation.py` — five algorithms compared
-   - `38_time_trend_analysis.py` — draw rates and model behavior by season
-   - `39_subset_analysis.py` — strength-gap and schedule-congestion subsets
-   - `41_mcnemar_test.py` — McNemar tests vs. the bookmaker-favorite benchmark
-10. `40_paper_figures.py` — generate all paper figures (`results/figures/`)
-
-Trained artifacts (`models/lstm_clean.keras`, `models/stack_oof_probs.npy`) and the final data tables are included so the analyses can be inspected without retraining.
+- `code/`: the seven pipeline scripts used for the revision (data build, Elo extension, tuning, shared model, analysis, figures, supplements).
+- `data/R1_matches.csv`: unified match-level table, including engineered features.
+- `data/R1_feature_families.json`: feature-family membership.
+- `results/`: final CSV/JSON/NPY outputs used in the manuscript.
+- `results/figures/`: six figures in PDF, PNG, and RGB/LZW 300-dpi TIFF, plus captions.
+- `supplements/`: S1/S2 CSV source tables, readable Markdown versions, and formatted `S1_Table.xlsx` / `S2_Table.xlsx` workbooks.
+- `requirements.txt`: exact package versions used for the final run.
+- `LICENSE`: MIT license for the code and repository documentation.
 
 ## Environment
 
-Python 3.11+ (developed on 3.14). Install dependencies:
+The final run used Python 3.14.2. From this directory:
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
-TensorFlow is only required for the hybrid model (step 8); all other steps run without it.
+The random seed is 42. Preprocessing is fitted exclusively on training rows. Random forest uses all available CPU cores; numerical results and predictions are seeded.
 
-## License
+## Run from the included unified data
 
-Code is released under the MIT License (see `LICENSE`). The data files originate from Football-Data.co.uk and Kaggle and remain subject to the terms of those sources.
+Run scripts from the repository root so that local imports resolve:
 
-## Citation
+```bash
+python code/R1_tune.py
+python code/R1_analysis.py
+python code/R1_figures.py
+```
 
-If you use this code or data, please cite the paper (DOI to be added upon publication) and the original data sources.
+`R1_tune.py` must run before `R1_analysis.py`. Tuning uses four expanding-window folds with validation seasons 2021–22 through 2024–25; neither 2025–26 nor 2026–27 is used to select hyperparameters. The selected configurations are asserted to match `R1_model.make_model`.
 
-## Author
+The analysis script regenerates the final result tables. The figure script regenerates all six figures and captions. The last rolling-origin fold is asserted to reproduce the main 2025–26 probabilities exactly.
 
-Jiaxiong Li — Wuhan City Polytechnic, Wuhan, China
-ORCID: [0009-0001-9873-4728](https://orcid.org/0009-0001-9873-4728)
+## Regenerate the unified data and all supplements
+
+Raw source files are not redistributed in this package. Download them from the cited public sources and preserve the following layout in a source directory outside this repository:
+
+```text
+R1_SOURCE_DIR/
+├── footballdata_uk_2020_2025.csv
+├── footballdata_uk_2025_26_full.csv
+├── Matches.csv
+├── EloRatings.csv
+├── warmup_2019_20/
+│   ├── E0.csv
+│   ├── D1.csv
+│   ├── SP1.csv
+│   ├── F1.csv
+│   └── I1.csv
+└── external_2026_27/
+    ├── E0.csv
+    ├── D1.csv
+    ├── SP1.csv
+    ├── F1.csv
+    ├── I1.csv
+    └── elo_2026_27.csv
+```
+
+Set `R1_SOURCE_DIR` to that directory, then run:
+
+```bash
+# Git Bash, macOS, or Linux
+export R1_SOURCE_DIR=/absolute/path/to/source
+python code/R1_elo_extend.py
+python code/R1_build_data.py
+python code/R1_tune.py
+python code/R1_analysis.py
+python code/R1_figures.py
+python code/R1_supplements.py
+```
+
+`R1_elo_extend.py` must run before `R1_build_data.py`: it writes `external_2026_27/elo_2026_27.csv`, which the data build consumes.
+
+On Windows PowerShell, use `$env:R1_SOURCE_DIR="C:\absolute\path\to\source"` instead of `export`.
+
+### Sources and terms
+
+- Football-Data.co.uk: <https://www.football-data.co.uk>. Match results, statistics, and bookmaker prices remain subject to the provider's terms.
+- Club Football Match Data on Kaggle: <https://www.kaggle.com/datasets/adamgbor/club-football-match-data-2000-2025>. The dataset is labelled 2000–2025; actual dates present in the files, not the label, determine coverage. The first author downloaded it approximately on 5 September 2026.
+- ClubElo ratings redistributed through that dataset: <https://clubelo.com>.
+- Initial-submission archive: <https://doi.org/10.5281/zenodo.23572874>.
+- GitHub repository: <https://github.com/tranerela000/ml-soccer-draws>.
+
+Release v1.1 receives a new Zenodo DOI when the GitHub release is published and archived. The v1 DOI identifies the initial submission, not this revised analysis.
+
+## Data and feature audit
+
+- Warm-up 2019–20: 1,725 matches, used only for earlier-date historical features.
+- Main training 2020–21 through 2024–25: 8,982 matches.
+- Development-informed 2025–26: 1,752 matches, 446 draws.
+- External completed 2026–27 matches: 548 matches, 126 draws.
+- Features: 89 total — 58 odds, four Elo, 22 recent form, five head-to-head.
+- Elo coverage: 100% in every period. In 2026–27, 99 matches use match-level records and 449 use ratings extended from the 1 September 2026 ClubElo snapshot by sequential Elo updates on league results (K = 15, home advantage 50 points, selected on the 2024–25 window), validated by back-tests against official ClubElo snapshots in the 2024–25 (tuning) and 2025–26 (check) windows (S2 Table G).
+- Odds cleaning is a disclosed post hoc correction using prices only. It affects two 2025–26 1X2 rows, 38 2025–26 pre-closing Asian-handicap rows, and one warm-up closing over/under row. S2 Table D identifies every affected match.
+
+See `supplements/S1_*.md`, `supplements/S2_*.md`, `supplements/S1_Table.xlsx`, and `supplements/S2_Table.xlsx` for the audit, model settings, tuning results, selected-versus-pre-tuning results, affected matches, software versions, and random baselines.
+
+## Figure files
+
+Each figure is provided as PDF, PNG, and TIFF. TIFF files are RGB with LZW compression at 300 dpi. All captions include the AI-assistance disclosure. Values are read from the final result files; AI tools did not generate or alter data.

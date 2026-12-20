@@ -1,0 +1,35 @@
+{
+  "title": "Draw probabilities versus draw predictions in soccer: A multi-algorithm study of decision rules in five European leagues",
+  "description": "Reproducibility package for the R1 revision of PLOS ONE manuscript PONE-D-26-53275. Contains the chronological preprocessing, expanding-window tuning, five-classifier analysis (logistic regression, random forest, LightGBM, multilayer perceptron, XGBoost), decision-rule evaluation, six figures, and S1/S2 supplementary source tables reported in the revised manuscript. The 2025-26 season was temporally out of sample but was inspected during v1 development and is therefore development-informed rather than an untouched final test set. The 2026-27 external check uses 548 completed matches through 23 November 2026. The post hoc odds-cleaning correction and the change of threshold-selection criterion are disclosed in the manuscript and in S2 Table. Exploratory v1.0 scripts are retained in the v1/ folder for provenance only and are not part of the R1 pipeline. This release contains no LSTM or hybrid model.",
+  "version": "v1.1",
+  "upload_type": "software",
+  "language": "eng",
+  "access_right": "open",
+  "license": "mit",
+  "creators": [
+    {
+      "name": "Li, Jiaxiong",
+      "affiliation": "Wuhan City Polytechnic",
+      "orcid": "0009-0001-9873-4728"
+    },
+    {
+      "name": "Wu, Can",
+      "affiliation": "Wuhan City Polytechnic",
+      "orcid": "0009-0001-6055-2427"
+    }
+  ],
+  "keywords": [
+    "soccer",
+    "draw prediction",
+    "calibration",
+    "decision rules",
+    "XGBoost",
+    "LightGBM",
+    "random forest",
+    "logistic regression",
+    "multilayer perceptron",
+    "Elo ratings",
+    "bookmaker odds",
+    "reproducibility"
+  ]
+}

@@ -1,0 +1,172 @@
+
+==============================================================================
+[0] Software, seed, model settings
+==============================================================================
+{"python": "3.14.2", "numpy": "2.4.2", "pandas": "3.0.5", "scipy": "1.17.0", "scikit-learn": "1.9.1", "xgboost": "3.4.1", "lightgbm": "4.7.0"} seed 42
+
+==============================================================================
+[1] Data audit
+==============================================================================
+                     missing_train  missing_test  missing_external
+family                                                            
+bookmaker odds                0.84          0.26              0.15
+head-to-head                  6.64          4.52             12.55
+recent form                   0.51          0.34              1.48
+team strength (Elo)           0.00          0.00              0.00
+period    elo_source                             
+external  extended from 2026-09-01 (K=15, HFA=50)     449
+          Matches.csv                                  99
+test      Matches.csv                                1752
+train     Matches.csv                                8979
+          EloRatings.csv snapshot (as-of)               3
+
+==============================================================================
+[2] Main analysis: five models + bookmaker favourite, 2025-26 test season
+==============================================================================
+train 8982 (2020-08-21 to 2025-05-25), test 1752 (2025-08-15 to 2026-05-24), train draw rate 0.2538
+  Logistic regression              n= 1752 acc 50.68% | draws 25/446 (pred 110) recall 5.61% [3.83, 8.14] | P(D) 0.275 vs 0.255 | slope 0.66 | BSS +0.0025 | logloss 1.0021 | AUC_D 0.553
+  Random forest                    n= 1752 acc 53.65% | draws 15/446 (pred 41) recall 3.36% [2.05, 5.47] | P(D) 0.263 vs 0.255 | slope 0.95 | BSS +0.0145 | logloss 0.9786 | AUC_D 0.575
+  LightGBM                         n= 1752 acc 52.91% | draws 15/446 (pred 45) recall 3.36% [2.05, 5.47] | P(D) 0.254 vs 0.255 | slope 0.81 | BSS +0.0115 | logloss 0.9815 | AUC_D 0.568
+  MLP                              n= 1752 acc 48.92% | draws 63/446 (pred 216) recall 14.13% [11.20, 17.66] | P(D) 0.276 vs 0.255 | slope 0.34 | BSS -0.0200 | logloss 1.0228 | AUC_D 0.542
+  XGBoost (reference)              n= 1752 acc 53.25% | draws 18/446 (pred 47) recall 4.04% [2.57, 6.29] | P(D) 0.261 vs 0.255 | slope 1.00 | BSS +0.0161 | logloss 0.9784 | AUC_D 0.579
+  Bookmaker favourite (close)      n= 1751 acc 53.46% | draws 1/446 (pred 3) recall 0.22% [0.04, 1.26] | P(D) 0.254 vs 0.255 | slope 1.14 | BSS +0.0147 | logloss 0.9778 | AUC_D 0.578
+  Bookmaker favourite (pre)        n= 1751 acc 53.34% | draws 1/446 (pred 1) recall 0.22% [0.04, 1.26] | P(D) 0.251 vs 0.255 | slope 1.18 | BSS +0.0141 | logloss 0.9786 | AUC_D 0.575
+reference reliability (10 equal-frequency bins):
+ bin   n  mean_pred  obs_rate  ci_lo  ci_hi
+   0 176     0.1496    0.1364 0.0934 0.1949
+   1 176     0.1930    0.1875 0.1367 0.2516
+   2 175     0.2226    0.2400 0.1827 0.3084
+   3 175     0.2425    0.2286 0.1726 0.2962
+   4 175     0.2636    0.2686 0.2084 0.3387
+   5 175     0.2788    0.2971 0.2344 0.3686
+   6 175     0.2908    0.2914 0.2292 0.3627
+   7 175     0.3039    0.2686 0.2084 0.3387
+   8 175     0.3180    0.2800 0.2188 0.3507
+   9 175     0.3447    0.3486 0.2819 0.4217
+
+==============================================================================
+[3] Uncertainty: match-week cluster bootstrap; paired comparison with closing odds
+==============================================================================
+  reference accuracy                                             0.5325 [0.5090, 0.5552]
+  reference draw_recall                                          0.0404 [0.0211, 0.0632]
+  reference mean_P_draw_minus_observed_pp                        0.6086 [-1.6592, 2.7797]
+  reference auc_draw                                             0.5789 [0.5516, 0.6086]
+  accuracy difference (model - closing odds), pp                 -0.1713 [-0.9536, 0.6351]
+  log-loss difference (model - closing odds)                     0.0006 [-0.0034, 0.0047]
+  McNemar exact p (model-only correct 20, odds-only correct 23)  0.7608
+  (n paired = 1751; CIs: 95% percentile, 37 ISO match weeks resampled)
+
+==============================================================================
+[4] Rolling origin (reference model)
+==============================================================================
+  2021-22 (n_train 1826)           n= 1826 acc 51.92% | draws 15/472 (pred 46) recall 3.18% [1.94, 5.18] | P(D) 0.239 vs 0.258 | slope 0.75 | BSS +0.0139 | logloss 0.9884 | AUC_D 0.584
+  2022-23 (n_train 3652)           n= 1826 acc 53.61% | draws 18/443 (pred 44) recall 4.06% [2.59, 6.33] | P(D) 0.253 vs 0.243 | slope 0.63 | BSS +0.0071 | logloss 0.9830 | AUC_D 0.566
+  2023-24 (n_train 5478)           n= 1752 acc 54.91% | draws 10/463 (pred 35) recall 2.16% [1.18, 3.93] | P(D) 0.242 vs 0.264 | slope 1.00 | BSS +0.0151 | logloss 0.9562 | AUC_D 0.586
+  2024-25 (n_train 7230)           n= 1752 acc 54.39% | draws 10/437 (pred 27) recall 2.29% [1.25, 4.16] | P(D) 0.255 vs 0.249 | slope 0.73 | BSS +0.0075 | logloss 0.9689 | AUC_D 0.559
+  2025-26 fold identical to main analysis: True
+  2025-26 (n_train 8982)           n= 1752 acc 53.25% | draws 18/446 (pred 47) recall 4.04% [2.57, 6.29] | P(D) 0.261 vs 0.255 | slope 1.00 | BSS +0.0161 | logloss 0.9784 | AUC_D 0.579
+
+==============================================================================
+[5] Odds ablation (reference model)
+==============================================================================
+  all (k=89)                       n= 1752 acc 53.25% | draws 18/446 (pred 47) recall 4.04% [2.57, 6.29] | P(D) 0.261 vs 0.255 | slope 1.00 | BSS +0.0161 | logloss 0.9784 | AUC_D 0.579
+  odds_only (k=58)                 n= 1752 acc 53.08% | draws 19/446 (pred 69) recall 4.26% [2.74, 6.56] | P(D) 0.263 vs 0.255 | slope 0.90 | BSS +0.0129 | logloss 0.9791 | AUC_D 0.571
+  no_odds (k=31)                   n= 1752 acc 50.68% | draws 0/446 (pred 1) recall 0.00% [0.00, 0.85] | P(D) 0.250 vs 0.255 | slope 1.01 | BSS +0.0111 | logloss 0.9989 | AUC_D 0.564
+  pre_closing_odds_only (k=29)     n= 1752 acc 52.45% | draws 15/446 (pred 40) recall 3.36% [2.05, 5.47] | P(D) 0.261 vs 0.255 | slope 0.90 | BSS +0.0125 | logloss 0.9814 | AUC_D 0.569
+  closing_odds_only (k=29)         n= 1752 acc 53.08% | draws 13/446 (pred 46) recall 2.91% [1.71, 4.92] | P(D) 0.264 vs 0.255 | slope 0.99 | BSS +0.0146 | logloss 0.9791 | AUC_D 0.575
+
+==============================================================================
+[6] Decision rules (chosen on 2024-25 validation, applied once to 2025-26)
+==============================================================================
+  validation 2024-25 (train 7230): argmax acc 54.39%, recall 2.29%
+  objective: max draw recall s.t. accuracy >= argmax - 2 pp -> tau* = 0.315 (val acc 52.45%, recall 14.87%)
+  class-weighted on validation: acc 52.34%, recall 35.70%
+  argmax                           n= 1752 acc 53.25% | draws 18/446 (pred 47) recall 4.04% [2.57, 6.29] | P(D) 0.261 vs 0.255 | slope 1.00 | BSS +0.0161 | logloss 0.9784 | AUC_D 0.579
+  threshold tau*=0.315             n= 1752 acc 51.77% | draws 95/446 (pred 293) recall 21.30% [17.75, 25.34] | P(D) 0.261 vs 0.255 | slope 1.00 | BSS +0.0161 | logloss 0.9784 | AUC_D 0.579
+  class-weighted argmax            n= 1752 acc 48.92% | draws 167/446 (pred 555) recall 37.44% [33.08, 42.02] | P(D) 0.333 vs 0.255 | slope 0.98 | BSS -0.0184 | logloss 1.0043 | AUC_D 0.575
+
+==============================================================================
+[7] HPMS threshold sensitivity (exploratory)
+==============================================================================
+  threshold 0.2000: 387/428 = 90.4% [87.3, 92.9]
+  threshold 0.2500: 292/428 = 68.2% [63.7, 72.5]
+  threshold 0.3000: 124/428 = 29.0% [24.9, 33.4]
+  threshold 0.2538: 289/428 = 67.5% [62.9, 71.8]
+  P(draw) among draws: median 0.282 (IQR 0.239-0.310)
+  P(draw) among non-draws: median 0.268 (IQR 0.217-0.302)
+
+==============================================================================
+[8] Random baselines
+==============================================================================
+  uniform                      acc 33.37¡À1.13 | recall 33.42¡À2.23 | precision 25.52
+  training class proportions   acc 35.00¡À1.10 | recall 25.31¡À2.04 | precision 25.40
+
+==============================================================================
+[9] Subsets (reference model; HPMS/BSS use subset training draw rate)
+==============================================================================
+  balanced (closing-odds gap < 0.15) n=  543 acc 41.99% | draws 18/152 (pred 47) recall 11.84% [7.62, 17.94] | P(D) 0.308 vs 0.280 | slope 1.18 | BSS +0.0030 | logloss 1.0807 | AUC_D 0.538
+  moderate (0.15-0.35)             n=  601 acc 48.09% | draws 0/180 (pred 0) recall 0.00% [0.00, 2.09] | P(D) 0.279 vs 0.300 | slope 0.76 | BSS +0.0028 | logloss 1.0487 | AUC_D 0.536
+  lopsided (> 0.35)                n=  607 acc 68.53% | draws 0/114 (pred 0) recall 0.00% [0.00, 3.26] | P(D) 0.201 vs 0.188 | slope 1.00 | BSS +0.0092 | logloss 0.8172 | AUC_D 0.575
+  congested (min rest <= 5 days)   n=  408 acc 53.19% | draws 6/111 (pred 11) recall 5.41% [2.50, 11.29] | P(D) 0.259 vs 0.272 | slope 0.57 | BSS +0.0057 | logloss 0.9944 | AUC_D 0.538
+  normal (6-8 days)                n= 1009 acc 53.82% | draws 8/243 (pred 27) recall 3.29% [1.68, 6.36] | P(D) 0.261 vs 0.241 | slope 1.07 | BSS +0.0171 | logloss 0.9691 | AUC_D 0.588
+  extended (>= 9 days)             n=  335 acc 51.64% | draws 4/92 (pred 9) recall 4.35% [1.70, 10.65] | P(D) 0.262 vs 0.275 | slope 1.42 | BSS +0.0305 | logloss 0.9869 | AUC_D 0.605
+  recall balanced - lopsided: 11.84 pp [6.38, 18.13] (week-cluster bootstrap)
+
+==============================================================================
+[10] Cross-league
+==============================================================================
+  Premier League global model      n=  380 acc 48.95% | draws 1/104 (pred 3) recall 0.96% [0.17, 5.25] | P(D) 0.250 vs 0.274 | slope 0.59 | BSS +0.0105 | logloss 1.0157 | AUC_D 0.538
+  Premier League league model      n=  380 acc 49.21% | draws 0/104 (pred 0) recall 0.00% [0.00, 3.56] | P(D) 0.237 vs 0.274 | slope 0.56 | BSS +0.0052 | logloss 1.0204 | AUC_D 0.534
+  Bundesliga global model          n=  306 acc 56.21% | draws 2/75 (pred 6) recall 2.67% [0.73, 9.21] | P(D) 0.254 vs 0.245 | slope 0.99 | BSS +0.0171 | logloss 0.9457 | AUC_D 0.586
+  Bundesliga league model          n=  306 acc 56.21% | draws 2/75 (pred 8) recall 2.67% [0.73, 9.21] | P(D) 0.258 vs 0.245 | slope 0.30 | BSS -0.0107 | logloss 0.9696 | AUC_D 0.522
+  La Liga global model             n=  380 acc 53.68% | draws 4/93 (pred 15) recall 4.30% [1.69, 10.54] | P(D) 0.274 vs 0.245 | slope 1.36 | BSS +0.0256 | logloss 0.9688 | AUC_D 0.589
+  La Liga league model             n=  380 acc 53.16% | draws 19/93 (pred 63) recall 20.43% [13.49, 29.72] | P(D) 0.293 vs 0.245 | slope 1.01 | BSS +0.0214 | logloss 0.9655 | AUC_D 0.608
+  Ligue 1 global model             n=  306 acc 54.25% | draws 4/75 (pred 6) recall 5.33% [2.09, 12.93] | P(D) 0.253 vs 0.245 | slope 1.38 | BSS +0.0267 | logloss 0.9782 | AUC_D 0.599
+  Ligue 1 league model             n=  306 acc 50.98% | draws 0/75 (pred 0) recall 0.00% [0.00, 4.87] | P(D) 0.233 vs 0.245 | slope 1.04 | BSS +0.0136 | logloss 0.9872 | AUC_D 0.575
+  Serie A global model             n=  380 acc 53.95% | draws 7/99 (pred 17) recall 7.07% [3.47, 13.88] | P(D) 0.270 vs 0.261 | slope 0.94 | BSS +0.0154 | logloss 0.9772 | AUC_D 0.584
+  Serie A league model             n=  380 acc 51.05% | draws 17/99 (pred 56) recall 17.17% [11.01, 25.79] | P(D) 0.297 vs 0.261 | slope 0.42 | BSS -0.0114 | logloss 0.9970 | AUC_D 0.552
+
+==============================================================================
+[11] Position of draws on the P(H) - P(A) axis
+==============================================================================
+         source outcome   n  mean_PH_minus_PA     q25  median    q75  mean_P_draw
+reference model       H 771            0.2499  0.0548  0.2498 0.5161       0.2510
+reference model       D 446            0.0626 -0.1887  0.0769 0.2830       0.2732
+reference model       A 535           -0.0842 -0.3414 -0.1111 0.1394       0.2640
+   closing odds       H 771            0.2585  0.0757  0.2590 0.4787       0.2444
+   closing odds       D 446            0.0850 -0.1066  0.0973 0.2844       0.2636
+   closing odds       A 534           -0.0555 -0.2883 -0.0442 0.1593       0.2586
+
+==============================================================================
+[12] External check: 2026-27 matches played so far (evaluated once)
+==============================================================================
+  train 10734 (to 2026-05-24), external 548 (2026-08-15 to 2026-11-23), train draw rate 0.2540
+  Elo source: {'extended from 2026-09-01 (K=15, HFA=50)': 449, 'Matches.csv': 99}
+  Logistic regression              n=  548 acc 56.02% | draws 6/126 (pred 11) recall 4.76% [2.20, 10.00] | P(D) 0.250 vs 0.230 | slope 1.15 | BSS +0.0249 | logloss 0.9531 | AUC_D 0.599
+  Random forest                    n=  548 acc 55.84% | draws 0/126 (pred 0) recall 0.00% [0.00, 2.96] | P(D) 0.248 vs 0.230 | slope 1.31 | BSS +0.0276 | logloss 0.9539 | AUC_D 0.616
+  LightGBM                         n=  548 acc 54.38% | draws 0/126 (pred 6) recall 0.00% [0.00, 2.96] | P(D) 0.248 vs 0.230 | slope 1.25 | BSS +0.0278 | logloss 0.9532 | AUC_D 0.607
+  MLP                              n=  548 acc 54.38% | draws 4/126 (pred 11) recall 3.17% [1.24, 7.88] | P(D) 0.240 vs 0.230 | slope 0.91 | BSS +0.0249 | logloss 0.9592 | AUC_D 0.598
+  XGBoost (reference)              n=  548 acc 54.74% | draws 0/126 (pred 1) recall 0.00% [0.00, 2.96] | P(D) 0.246 vs 0.230 | slope 1.49 | BSS +0.0312 | logloss 0.9526 | AUC_D 0.619
+    threshold tau*=0.315           n=  548 acc 54.56% | draws 12/126 (pred 36) recall 9.52% [5.53, 15.91] | P(D) 0.246 vs 0.230 | slope 1.49 | BSS +0.0312 | logloss 0.9526 | AUC_D 0.619
+    class-weighted                 n=  548 acc 50.91% | draws 40/126 (pred 134) recall 31.75% [24.26, 40.31] | P(D) 0.321 vs 0.230 | slope 1.49 | BSS -0.0151 | logloss 0.9863 | AUC_D 0.616
+  Bookmaker favourite (close)      n=  548 acc 56.02% | draws 1/126 (pred 1) recall 0.79% [0.14, 4.36] | P(D) 0.240 vs 0.230 | slope 1.53 | BSS +0.0279 | logloss 0.9487 | AUC_D 0.619
+
+
+==============================================================================
+[13] Clean-copy reproduction check (2026-11-29)
+==============================================================================
+A fresh copy of the release package (code, unified data, requirements; no cached
+outputs) was rebuilt under _repro/ and run against the read-only raw-source
+directory via R1_SOURCE_DIR. Scripts ran in release order: R1_elo_extend.py,
+R1_build_data.py, R1_tune.py, R1_analysis.py, R1_figures.py, R1_supplements.py
+(Python 3.14.2, seed 42, MPLBACKEND=Agg). Step starts: 16:27:14, 16:27:16,
+16:27:24, 16:29:45, 16:30:20, 16:30:32; DONE 16:30:35.
+Reproduced exactly: Elo extension (K=15, HFA=50 selected on the 2024-25 window;
+449 extended / 99 official; 548 external matches), data build (warm-up 1725,
+train 8982, test 1752, external 548; 89 features), test probabilities (.npy),
+supplement CSVs, and all figure PNG/TIFF files.
+Residual differences: floating-point rounding at 1e-16 to 1e-15 (ECE_pp,
+calib_slope, calib_intercept, mean_pred_draw, gap_pp in R1_main,
+R1_external_2026_27, and the tuning tables) and PDF creation timestamps. No
+value at the reported precision changes, and no conclusion changes.
+Logs and archive_* snapshots are not pipeline outputs and were not regenerated.
